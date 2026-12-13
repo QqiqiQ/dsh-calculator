@@ -1,6 +1,6 @@
 {
   "name": "@qqiqiq/dsh-calculator",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Deterministic math tool for DSH agents: hand-written parser (no eval), 50-expression batches, matrices, numeric calculus and an exact-decimal mode for money math.",
   "type": "module",
   "license": "MIT",
