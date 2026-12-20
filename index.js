@@ -118,7 +118,10 @@ export function apply(ctx) {
   // can never fail this plugin's whole apply() and take the tool down with it.
   ctx.on('system-prompt/assemble', async (_assembly, _context, next) => {
     const assembled = await next();
-    assembled.sections.push({ name: 'dsh-calculator:rules', text: CALCULATOR_PROMPT });
+    // DSH 0.3 serializes this section into a `system/message`. A missing
+    // numeric `order` stays `undefined` and fails the session event's
+    // lossless-JSON check, so keep the order the comment above intends.
+    assembled.sections.push({ name: 'dsh-calculator:rules', order: 4950, text: CALCULATOR_PROMPT });
     return assembled;
   });
   return () => disposeTool?.();

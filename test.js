@@ -1,4 +1,5 @@
 import { calculate } from './core.js';
+import { apply } from './index.js';
 
 let pass = 0, fail = 0;
 
@@ -134,6 +135,25 @@ eq(resultOf({ expression: 'deriv(x, x, 0, 1)' }).startsWith('ERROR: deriv expect
 eq(resultOf({ expression: 'deriv(x^2, x, [1])' }).startsWith('ERROR: deriv point must be a finite number'), true, 'deriv matrix point');
 eq(resultOf({ expression: 'integrate(sqrt(x), x, -1, 1)' }).startsWith('ERROR: sqrt of a negative'), true, 'integrand domain error propagates');
 eq(resultOf({ expression: 'integrate(x, x, 0, 1)', precision: 'exact' }).startsWith("ERROR: function 'integrate' is unavailable"), true, 'exact integrate rejected');
+
+// prompt section (DSH 0.3 serializes every section into a system/message;
+// a missing numeric order becomes undefined and fails its JSON check)
+{
+  let assembleHook;
+  const ctx = {
+    tools: { register() { return () => {}; } },
+    on(name, handler) {
+      if (name === 'system-prompt/assemble') assembleHook = handler;
+    },
+  };
+  const dispose = apply(ctx);
+  const assembled = await assembleHook({}, {}, async () => ({ sections: [], contexts: [], variables: {} }));
+  const section = assembled.sections.find(s => s.name === 'dsh-calculator:rules');
+  eq(section !== undefined, true, 'prompt section is registered');
+  eq(Number.isFinite(section?.order), true, 'prompt section has a finite numeric order');
+  eq(typeof section?.text === 'string' && section.text.includes('calculate'), true, 'prompt section keeps the calculator rules');
+  dispose?.();
+}
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
